@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Новогодняя Открытка</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#00111a, #00334d);
+      color: white;
+      overflow: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    #timer {
+      text-align: center;
+      font-size: 48px;
+      font-weight: bold;
+      margin: 20px auto;
+      padding: 20px 40px;
+      width: fit-content;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.4);
+    }
+
+    #info {
+      max-width: 600px;
+      margin: 0 auto 20px;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+
+   
+    #garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      pointer-events: none;
+    }
+
+    .lamp {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: red;
+      box-shadow: 0 0 10px red;
+      animation: blink 1s infinite alternate;
+    }
+
+    .lamp:nth-child(2n) {
+      background: yellow;
+      box-shadow: 0 0 10px yellow;
+      animation-delay: 0.5s;
+    }
+
+    .lamp:nth-child(3n) {
+      background: lime;
+      box-shadow: 0 0 10px lime;
+    }
+
+    @keyframes blink {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
+
+    #toggleGarland {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 22px;
+      font-size: 16px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      background: #222;
+      color: white;
+      box-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+
+
+    .box {
+      width: 100px;
+      height: 100px;
+      background: transparent;
+      position: absolute;
+      top: 320px;
+      left: 100px;
+      cursor: grab;
+      font-size: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .box1 {
+      width: 100px;
+      height: 100px;
+      background: transparent;
+      position: absolute;
+      top: 220px;
+      left: 100px;
+      cursor: grab;
+      font-size: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .box2 {
+      width: 100px;
+      height: 100px;
+      background: transparent;
+      position: absolute;
+      top: 520px;
+      left: 100px;
+      cursor: grab;
+      font-size: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .circle {
+      width: 80px;
+      height: 80px;
+      background: gold;
+      border-radius: 50%;
+      position: absolute;
+      top: 300px;
+      left: 250px;
+      cursor: pointer;
+    }
+
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: white;
+      font-size: 20px;
+      animation: fall linear infinite;
+      user-select: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+      }
+    }
+  </style>
+</head>
+<body>
+<h1> Новогодняя Таймер </h1>
+<h1> До Нового года осталось:</h1>
+<div id="timer">Загрузка...</div>
+<div id="info">
+  Новый год — это один из самых любимых праздников для меня. Его отмечают я в ночь с 31 декабря на 1 января. Люди украшают ёлки, загадывают желания, запускают фейерверки и проводят время с семьёй и друзьями.
+</div>
+
+<button id="toggleGarland">Выключить гирлянду</button>
+
+<div id="garland"></div>
+
+<div class="box" id="dragBox">🎄</div>
+
+
+
+<script>
+
+  const garland = document.getElementById('garland');
+  for (let i = 0; i < 30; i++) {
+    const lamp = document.createElement('div');
+    lamp.className = 'lamp';
+    garland.appendChild(lamp);
+  }
+
+  const toggleBtn = document.getElementById('toggleGarland');
+  let garlandOn = true;
+
+  toggleBtn.addEventListener('click', () => {
+    garlandOn = !garlandOn;
+    garland.style.display = garlandOn ? 'flex' : 'none';
+    toggleBtn.textContent = garlandOn ? 'Выключить гирлянду' : 'Включить гирлянду';
+  });
+
+  function updateTimer() {
+    const now = new Date();
+    const mskOffset = 3 * 60 * 60 * 1000;
+    const mskNow = new Date(now.getTime() + (mskOffset - now.getTimezoneOffset() * 60000));
+
+    const nextYear = mskNow.getFullYear() + 1;
+    const newYear = new Date(`January 1, ${nextYear} 00:00:00 GMT+0300`);
+
+    const diff = newYear - mskNow;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor(diff / (1000 * 60 * 60) % 24);
+    const minutes = Math.floor(diff / (1000 * 60) % 60);
+    const seconds = Math.floor(diff / 1000 % 60);
+
+    document.getElementById('timer').textContent =
+      `${days}д ${hours}ч ${minutes}м ${seconds}с`;
+  }
+
+  setInterval(updateTimer, 1000);
+  updateTimer();
+
+ 
+  function createSnowflake() {
+    const snowflake = document.createElement('div');
+    snowflake.className = 'snowflake';
+    snowflake.textContent = '❄';
+    snowflake.style.left = Math.random() * window.innerWidth + 'px';
+    snowflake.style.animationDuration = 3 + Math.random() * 5 + 's';
+    snowflake.style.opacity = Math.random();
+
+    document.body.appendChild(snowflake);
+
+    setTimeout(() => snowflake.remove(), 8000);
+  }
+
+  setInterval(createSnowflake, 200);
+
+
+  const box = document.getElementById('dragBox');
+  let isDragging = false;
+
+  
+
+  
+
+  box.addEventListener('mousedown', () => isDragging = true);
+  document.addEventListener('mouseup', () => isDragging = false);
+  document.addEventListener('mousemove', (e) => {
+    if (isDragging) {
+      box.style.left = e.pageX - 50 + 'px';
+      box.style.top = e.pageY - 50 + 'px';
+    }
+  });
+box1.addEventListener('mousedown', () => isDragging = true);
+  document.addEventListener('mouseup', () => isDragging = false);
+  document.addEventListener('mousemove', (e) => {
+    if (isDragging) {
+      box.style.left = e.pageX - 50 + 'px';
+      box.style.top = e.pageY - 50 + 'px';
+    }
+  });
+box2.addEventListener('mousedown', () => isDragging = true);
+  document.addEventListener('mouseup', () => isDragging = false);
+  document.addEventListener('mousemove', (e) => {
+    if (isDragging) {
+      box.style.left = e.pageX - 50 + 'px';
+      box.style.top = e.pageY - 50 + 'px';
+    }
+  });
+  
+  ;
+</script>
+
+</body>
+</html>
